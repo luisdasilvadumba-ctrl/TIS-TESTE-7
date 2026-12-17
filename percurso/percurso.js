@@ -11,19 +11,19 @@ const FASES = [
   { forma: 'Ideia em bruto', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#52b6ff' },
   { nome: 'Descoberta', destino: 'programas/', etiqueta: 'Critérios de entrada', atalho: 'programas/', entra: 'Ideia em bruto', forma: 'Problema definido', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#00a7c4',
     gancho: 'Antes do código, o problema.',
-    texto: 'Que problema quer resolver, e quem o sente? Aqui uma ideia solta ganha contornos e fica claro o que vale a pena testar primeiro.', mais: 'Ver os critérios' },
+    texto: 'Tudo começa por compreender o problema, identificar oportunidades e perceber para quem estamos a criar.', mais: 'Ver os critérios' },
   { nome: 'Incubação', destino: 'programas/incubacao/', etiqueta: 'Entrada gratuita', atalho: 'oportunidades/incubacao-turma-2027/', entra: 'Problema definido', forma: 'Protótipo', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#8ff0ff',
     gancho: 'Construir com a TIS ao lado.',
-    texto: 'Mentoria e engenharia da TIS ajudam a validar o problema e o produto, até ter um protótipo nas mãos. A Incubação é gratuita e a TIS não fica com parte da sua empresa.', mais: 'Ver a Incubação' },
-  { nome: 'Validação com cliente', destino: 'incubadora/#validacao', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#10b981',
+    texto: 'É hora de explorar ideias, estruturar a solução e dar forma ao primeiro produto.', mais: 'Ver a Incubação' },
+  { nome: 'Validação', destino: 'incubadora/#validacao', etiqueta: 'Prova de conceito', atalho: 'parcerias/propor/?tipo=desafio', entra: 'Protótipo', forma: 'Solução validada', fundo: '#f5f8fd', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#10b981',
     gancho: 'A prova: um cliente real.',
-    texto: 'A sua solução é testada num piloto: um teste combinado com uma organização, com objectivo e forma de medir o resultado.', mais: 'Como funciona o piloto' },
+    texto: 'Colocamos a solução à prova, recolhemos feedback e percebemos o que realmente funciona.', mais: 'Como funciona o piloto' },
   { nome: 'Aceleração', destino: 'programas/fast-track/', etiqueta: 'Fast Track', atalho: 'programas/fast-track/', entra: 'Solução validada', forma: 'Produto pronto a operar', fundo: '#1d63d6', tinta: '#ffffff', ponto: '#ffffff', destaque: '#ffb454',
     gancho: 'Do piloto à operação.',
-    texto: 'Com o que o piloto ensinou, afina o produto e prepara a entrada em operação. Já tem um produto que funciona e um problema de cliente? Pode entrar pelo Fast Track.', mais: 'Ver o Fast Track' },
+    texto: 'Com uma solução mais consistente, o foco passa a ser a preparação para o mercado e para a operação.', mais: 'Ver o Fast Track' },
   { nome: 'Escala', destino: 'impacto/', etiqueta: 'Resultados medidos', atalho: 'impacto/', entra: 'Produto pronto a operar', forma: 'Vários clientes', fundo: '#e2eeff', tinta: '#0b1f45', ponto: '#1a63d4', destaque: '#0fae98',
     gancho: 'De um cliente para muitos.',
-    texto: 'Depois do primeiro cliente, a solução chega a mais organizações. Cada avanço conta-se em resultados medidos, com data e fonte.', mais: 'Como medimos o impacto' },
+    texto: 'O próximo desafio é crescer, chegar a mais pessoas e multiplicar o valor da solução.', mais: 'Como medimos o impacto' },
 ];
 const ULTIMA = FASES.length - 1;
 const LADO = [1, -1, 1, -1, 1, -1]; // lado do objeto: 1 direita, -1 esquerda
@@ -42,10 +42,10 @@ if (host) {
     <div class="perc__textos">
       <article class="perc__bloco perc__bloco--abre">
         <p class="perc__olho"><img src="assets/percurso-figma/marca.svg" alt="">Da ideia ao cliente</p>
-        <h3>Da primeira ideia ao primeiro cliente.</h3>
+        <h3>Da primeira ideia à próxima possibilidade.</h3>
         <p class="perc__gancho perc__gancho--min">Antes de passar para o papel</p>
-        <p>Cinco fases para trocar suposições por provas. Não precisa de começar do zero: entra na fase em que a sua solução está.</p>
-        <a class="perc__mais" href="incubadora/#percurso" ><span class="roll"><span>Ver o percurso completo</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
+        <p>Cada projecto tem o seu ritmo, mas todos precisam de avançar com intenção. Descubra as etapas que ajudam a transformar uma oportunidade numa solução preparada para crescer.</p>
+        <a class="perc__mais" href="incubadora/#percurso" ><span class="roll"><span>Explorar o percurso</span></span><img src="assets/percurso-figma/seta.svg" alt=""></a>
       </article>
       ${FASES.slice(1).map((f, i) => `
       <article class="perc__bloco">
