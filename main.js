@@ -665,10 +665,39 @@ void main(){
       const r = c.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? c : null;
     };
-    // ao clicar num card corre a mesma abertura do portal (a do último card), agora no tempo, e só
-    // depois se muda para a página da subsecção
-    const ABRIR = 2.2; // segundos: o gradiente cresce e as partículas dispersam-se
+    // ao clicar num card, o card "voa": o texto e a sombra saem, fica só a foto (ou o gradiente, no
+    // último card), e ela cresce até ser a faixa de topo da página da subsecção, logo abaixo da barra.
+    // A página interna abre com essa mesma foto no topo e o título entra por cima (site.js)
     let abrindo = null;
+    let voo = null;
+    const voar = (c, href) => {
+      const r = c.getBoundingClientRect();
+      const v = c.cloneNode(true);
+      v.removeAttribute("style");
+      v.removeAttribute("inert");
+      v.setAttribute("aria-hidden", "true");
+      v.classList.add("voo");
+      v.querySelector(".card__link")?.remove();
+      v.style.setProperty("--cw", r.width + "px");
+      Object.assign(v.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+      document.body.append(v);
+      voo = v;
+      const barra = document.querySelector(".site-header");
+      const hh = barra ? barra.getBoundingClientRect().bottom : 0;
+      const W = document.documentElement.clientWidth, H = window.innerHeight;
+      // a mesma altura que o topo com foto tem na página interna (paginas.css: .pg-topo--foto)
+      const alto = W > 900 ? Math.min(640, H - hh) : Math.min(560, H * 0.62);
+      const sai = v.querySelectorAll(".card__body, .card__shade, .card__deco, .card__mark");
+      gsap.timeline({
+        onComplete: () => {
+          try { sessionStorage.setItem("tis-voo", JSON.stringify({ t: Date.now() })); } catch (e) {}
+          window.location.href = href;
+        },
+      })
+        .to(sai, { opacity: 0, duration: 0.35, ease: "power1.out" })
+        .to(v, { left: 0, top: hh, width: W, height: alto, borderRadius: 0, duration: 0.95, ease: "power3.inOut" }, 0.22)
+        .set({}, {}, "+=0.12");
+    };
     const aoClicar = (e) => {
       const ligacao = e.target.closest(".card a.card__link");
       const c = ligacao ? ligacao.closest(".card") : cardEm(e);
@@ -676,10 +705,10 @@ void main(){
       const { href } = c.querySelector(".card__link");
       if (e.metaKey || e.ctrlKey || e.shiftKey) { if (!ligacao) window.open(href, "_blank", "noopener"); return; }
       e.preventDefault();
-      if (!abrindo) { abrindo = { href, t0: gsap.ticker.time, foi: false }; hero.classList.add("is-abrindo"); }
+      if (!voo) voar(c, href);
     };
     // quem volta atrás no navegador encontra a Hero sem o portal aberto
-    const aoVoltar = () => { abrindo = null; hero.classList.remove("is-abrindo"); portal.style.visibility = "hidden"; drawExpand(seg(q2, ...T.open)); };
+    const aoVoltar = () => { abrindo = null; if (voo) { voo.remove(); voo = null; } hero.classList.remove("is-abrindo"); portal.style.visibility = "hidden"; drawExpand(seg(q2, ...T.open)); };
     window.addEventListener("pageshow", aoVoltar);
     const aoMover = (e) => { hero.style.cursor = cardEm(e) ? "pointer" : ""; };
     hero.addEventListener("click", aoClicar);

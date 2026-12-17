@@ -1,5 +1,10 @@
 // Comum a todas as páginas: menu móvel e estado das chamadas.
 (() => {
+  // Chegada a partir de um card da página inicial: a foto já está no sítio (o card cresceu até aqui);
+  // agora o título e a sombra que o torna legível entram por cima
+  const chegada = document.querySelector('.pg-topo.is-chegada');
+  sessionStorage.removeItem('tis-voo');
+  if (chegada) requestAnimationFrame(() => requestAnimationFrame(() => chegada.classList.remove('is-chegada')));
   const header = document.querySelector('.site-header');
   // Links da barra: a palavra rola para cima ao passar o rato (a cópia é a sombra do texto)
   header?.querySelectorAll('.nav a:not(.btn)').forEach((a) => {
