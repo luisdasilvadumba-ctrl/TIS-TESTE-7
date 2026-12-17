@@ -410,3 +410,60 @@ a.link:has(.caixa), a.seta:has(.caixa) { text-decoration: none; }
 .pg-sec[id] { scroll-margin-top: var(--header-h, 80px); }
 .ligacao-fase { color: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: rgba(48,140,255,.45); }
 .ligacao-fase:hover { text-decoration-color: currentColor; }
+
+/* ===== Início: o último card (gradiente azul) cresce até encher o ecrã, como a foto na abertura,
+   e o mesmo gradiente continua até à secção da chamada aberta (17.12.2026) ===== */
+:root {
+  --grad-cartao:
+    radial-gradient(46% 62% at 103% 18%, rgba(92,166,255,.95), rgba(48,140,255,.6) 38%, rgba(48,140,255,0) 100%),
+    radial-gradient(42% 66% at -6% 62%, rgba(48,140,255,.55), rgba(48,140,255,0) 100%),
+    radial-gradient(55% 46% at 72% 108%, rgba(48,140,255,.5), rgba(48,140,255,0) 100%),
+    linear-gradient(176deg, #040c1d 0%, #07193a 24%, #0b2a63 52%, #081c42 78%, #040c1d 100%);
+}
+
+/* o card que cresce (o JS dá-lhe a posição e o tamanho a cada passo do scroll) */
+.hero__expande { display: none; }
+.hero.is-anim .hero__expande { display: block; position: absolute; left: 0; top: 0; z-index: 6; isolation: isolate; overflow: hidden; pointer-events: none; visibility: hidden; will-change: transform, width, height; background-color: #06142e; background-image: var(--grad-cartao); }
+.hero__expande::before { content: ""; position: absolute; z-index: -1; left: 22%; top: 34%; width: 86%; height: 34%; transform: rotate(-19deg); border-radius: 50%; background: radial-gradient(closest-side, rgba(190,219,255,.4), rgba(48,140,255,.26) 50%, rgba(48,140,255,0)); }
+/* as partículas (no portal) e o símbolo TIS ficam por cima do card que cresce */
+.hero.is-anim .hero__portal { z-index: 7; }
+.hero__star { z-index: 8; }
+.hero.is-anim .hero__finale { z-index: 9; }
+
+/* o manifesto fica dentro do gradiente: letras claras */
+.hero.is-anim .hero__finale { color: #fff; }
+.hero.is-anim .soon__title .soon__ltr { background-image: linear-gradient(90deg, #fff 36%, #308cff 45%, #8cc4ff 50%, #308cff 55%, rgba(255,255,255,.16) 64%); }
+.hero.is-anim .hero__finale .soon__txt { color: #c9d6ee; }
+
+/* Hero aberta + chamada = UMA só secção. As duas mostram fatias do mesmo gradiente alto
+   (altura = Hero aberta + chamada, medida pelo JS em --uni-h): a Hero mostra o topo, a chamada o fundo,
+   por isso na junção as cores e as luzes continuam ao pixel. As luzes atravessam a junção de propósito. */
+:root {
+  --uni-w: 100vw; --uni-h: 200vh;
+  --grad-uni:
+    radial-gradient(40% 26% at 102% 6%, rgba(92,166,255,.9), rgba(48,140,255,.5) 40%, rgba(48,140,255,0) 100%),
+    radial-gradient(38% 30% at -4% 30%, rgba(48,140,255,.5), rgba(48,140,255,0) 100%),
+    radial-gradient(70% 16% at 58% 50%, rgba(120,180,255,.28), rgba(48,140,255,.12) 55%, rgba(48,140,255,0) 100%),
+    radial-gradient(36% 28% at -6% 74%, rgba(48,140,255,.42), rgba(48,140,255,0) 100%),
+    radial-gradient(48% 30% at 104% 88%, rgba(92,166,255,.55), rgba(48,140,255,0) 100%),
+    linear-gradient(178deg, #050f25 0%, #08204c 22%, #0a2659 48%, #08204c 72%, #050f25 100%);
+}
+.hero__expande::after { content: ""; position: absolute; left: 0; top: 0; width: var(--uni-w); height: 100%; z-index: -1; pointer-events: none; opacity: var(--uni-o, 0);
+  background-color: #08204c; background-image: var(--grad-uni); background-size: var(--uni-w) var(--uni-h); background-position: 0 0; background-repeat: no-repeat; }
+body:has(.hero) .call { background-color: #08204c; background-image: var(--grad-uni); background-size: var(--uni-w) var(--uni-h); background-position: 0 100%; background-repeat: no-repeat; }
+body:has(.hero) .call::before { display: none; }
+
+/* barra escura enquanto está por cima do gradiente (Hero aberta e chamada) */
+body:is(.tema-escuro, .tema-escuro-baixo) .site-header { background: rgba(6,20,46,.55); border-bottom-color: rgba(255,255,255,.08); }
+body:is(.tema-escuro, .tema-escuro-baixo) .site-header .brand__word { fill: #fff; }
+body:is(.tema-escuro, .tema-escuro-baixo) .site-header .brand__sym { fill: #5ca6ff; }
+body:is(.tema-escuro, .tema-escuro-baixo) .site-header .nav a:not(.btn) { color: #fff; }
+body:is(.tema-escuro, .tema-escuro-baixo) .site-header .nav a[aria-current]:not(.btn) { color: var(--sky); }
+body:is(.tema-escuro, .tema-escuro-baixo) .site-header .nav-toggle { color: #fff; border-color: rgba(255,255,255,.3); }
+@media (hover: hover) and (min-width: 1001px) {
+  body:is(.tema-escuro, .tema-escuro-baixo) .site-header .nav a:not(.btn):hover { color: var(--sky); }
+}
+@media (max-width: 900px) {
+  body:is(.tema-escuro, .tema-escuro-baixo) .site-header.menu-aberto .nav { background: #06142e; }
+  body:is(.tema-escuro, .tema-escuro-baixo) .site-header.menu-aberto .nav a:not(.btn) { border-bottom-color: rgba(255,255,255,.12); }
+}

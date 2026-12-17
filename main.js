@@ -116,7 +116,9 @@
     const mix = (a, b, t) => a + (b - a) * t;
     // fracções da 2.ª fase (as mesmas da referência): rodar, afastar os cards, girar,
     // e depois o portal: abrir, texto final, partículas a dispersar
-    const T = { turn: [0.03, 0.26], gap: [0.26, 0.3], spin: [0.29, 0.65], open: [0.69, 0.83], blur: [0.84, 0.9], text: [0.88, 0.97], burst: [0.86, 0.97], end: 0.97 };
+    // open: o último card cresce até encher o ecrã com o seu gradiente, com o anel de partículas à volta do
+    // símbolo TIS; text: o manifesto entra lá dentro
+    const T = { turn: [0.03, 0.26], gap: [0.26, 0.3], spin: [0.29, 0.65], fade: [0.655, 0.69], open: [0.69, 0.8], blur: [0.84, 0.9], text: [0.88, 0.97], burst: [0.86, 0.97], end: 0.97 };
 
     const spin = document.querySelector(".spin");
     const ring = spin.querySelector(".spin__ring");
@@ -227,7 +229,7 @@ void main(){vec2 u=abs(gl_FragCoord.xy-c)/px;float q=pow(pow(u.x+1e-4,n)+pow(u.y
  vec2 d=(v-vec2(.12,1.08))*vec2(1.6,2.6);
  col=mix(col,vec3(.80,.89,1.),g*.55*exp(-dot(d,d)));
  gl_FragColor=vec4(col*a,a);}`);
-      // contorno: partículas nos azuis da marca (#308CFF), mais claras na orla
+      // contorno: partículas nos azuis da marca (#308CFF), mais claras na orla (claras o bastante para o gradiente escuro)
       DUST = program(`
 attribute vec2 p;uniform vec2 r,c;uniform float n,R,px,t,b,k;varying vec4 col;
 float h(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
@@ -242,8 +244,8 @@ void main(){
  gl_Position=vec4((c+q*px)*2./r-1.,0,1);
  gl_PointSize=px*mix(1.1,2.1,h2*w)*(1.+b*.5);
  float s=sin(a*2.+1.+t*.25)*.5+.5;
- vec3 cl=mix(vec3(.07,.35,.85),vec3(.19,.55,1.),smoothstep(.1,.75,w));
- cl=mix(cl,vec3(.42,.68,1.),smoothstep(.6,1.,w)*(.3+.7*s));
+ vec3 cl=mix(vec3(.19,.5,1.),vec3(.42,.7,1.),smoothstep(.1,.75,w));
+ cl=mix(cl,vec3(.78,.9,1.),smoothstep(.6,1.,w)*(.3+.7*s));
  float al=smoothstep(0.,.5,w)*(.3+.7*(sin(w*34.+a*9.+t)*.5+.5))*smoothstep(0.,.35,k)*pow(1.-b,1.3)*step(h1,1.-b*.5);
  col=vec4(cl*al,al);}`, "precision mediump float;varying vec4 col;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=col;}");
       fillBuf = gl.createBuffer();
@@ -404,26 +406,17 @@ void main(){
     const drawPortal = (q, time) => {
       const o = seg(q, ...T.open);
       portal.style.visibility = o > 0 ? "visible" : "hidden";
-      if (!gl) { portal.style.background = "var(--mist)"; portal.style.opacity = ss(o); return; }
+      if (!gl) return; // sem WebGL fica só o card a crescer
       if (o <= 0) return;
       const [cx, cy] = portalCenter();
       const ringR = Math.min(M.W, M.H) * 0.42;
       const R = mix(M.ch * 0.06, ringR, ss(seg(o, 0, 0.8)));
-      const n = mix(0.56, 2, ss(seg(o, 0.38, 0.85))); // 0.56: estrela de 4 pontas · 2: círculo
+      const n = 2; // sempre em círculo (sem a fase da estrela de 4 pontas)
       const cover = Math.pow(seg(o, 0.5, 1), 2.2);
       const c = [cx * dpr, (M.H - cy) * dpr];
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(FILL.P);
-      gl.bindBuffer(gl.ARRAY_BUFFER, fillBuf);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(FILL.u.r, portal.width, portal.height);
-      gl.uniform2f(FILL.u.c, c[0], c[1]);
-      gl.uniform1f(FILL.u.px, dpr);
-      gl.uniform1f(FILL.u.n, mix(n, 1, seg(o, 0.5, 0.75)));
-      gl.uniform1f(FILL.u.R, R * (1 + o * 0.06) + cover * (M.W + M.H) * 1.2);
-      gl.uniform1f(FILL.u.g, seg(q, 0.83, 0.93));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // o interior já não é pintado aqui: por trás das partículas está o card a crescer
       const b = seg(q, ...T.burst);
       if (b < 1) {
         gl.useProgram(DUST.P);
@@ -436,33 +429,48 @@ void main(){
         gl.uniform1f(DUST.u.R, R);
         gl.uniform1f(DUST.u.t, time);
         gl.uniform1f(DUST.u.b, b);
-        gl.uniform1f(DUST.u.k, seg(o, 0.15, 0.75));
+        gl.uniform1f(DUST.u.k, seg(o, 0.5, 0.9)); // as partículas só surgem com o card já quase cheio e o anel grande
         gl.drawArrays(gl.POINTS, 0, NA * NB);
       }
     };
-    // símbolo por cima do portal (no mesmo sítio e tamanho do símbolo do card) e, no fim, desfoca-se
+    // ---- 3.ª fase: o último card (o do gradiente azul) cresce a partir do sítio onde está até
+    // encher o ecrã, por trás da barra também (o mesmo gradiente continua na secção da chamada) ----
+    const expande = document.createElement("div");
+    expande.className = "hero__expande";
+    expande.setAttribute("aria-hidden", "true");
+    hero.insertBefore(expande, finale);
+    const lastFade = [...lastCard.querySelectorAll(".card__body, .card__deco")];
+    const drawExpand = (o) => {
+      expande.style.visibility = o > 0 ? "visible" : "hidden";
+      if (o <= 0) return;
+      const e = io(o);
+      const x0 = (M.W - M.cw) / 2, y0 = (M.H - M.ch) / 2;
+      const x = mix(x0, 0, e), y = mix(y0, -header, e);
+      expande.style.width = mix(M.cw, M.W, e).toFixed(1) + "px";
+      expande.style.height = mix(M.ch, M.H + header, e).toFixed(1) + "px";
+      expande.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+      // no fim da expansão entra o gradiente comum à Hero e à chamada (ver medeUni)
+      expande.style.setProperty("--uni-o", ss(seg(o, 0.55, 1)).toFixed(3));
+    };
+    // o gradiente comum tem a altura da Hero aberta + a chamada; a Hero mostra o topo, a chamada o fundo
+    const callEl = document.querySelector(".call");
+    const medeUni = () => {
+      if (!callEl) return;
+      const root = document.documentElement.style;
+      root.setProperty("--uni-w", M.W + "px");
+      root.setProperty("--uni-h", (M.H + header + callEl.offsetHeight) + "px");
+    };
     const renderFinale = (q) => {
       const o = seg(q, ...T.open);
-      const on = q >= T.open[0];
-      lastMark.style.visibility = on ? "hidden" : "";
-      // o símbolo não está estampado no card: só nasce quando a estrela do portal já está grande e
-      // clara por dentro (cresce e sai do desfoque)
-      const ap = on ? ss(seg(q, 0.745, 0.78)) : 0;
-      star.style.visibility = on ? "visible" : "hidden";
-      if (on) {
-        const size = Math.min(220, Math.max(110, window.innerWidth * 0.16));
-        const [cx, cy] = portalCenter();
-        star.style.width = star.style.height = size + "px";
-        star.style.transform = `translate3d(${(cx - size / 2).toFixed(1)}px,${(cy - size / 2).toFixed(1)}px,0) scale(${(mix(0.55, 1, ap) * mix(1, 0.7, ss(seg(q, 0.72, 0.84)))).toFixed(4)})`;
-      }
-      // depois das partículas, o símbolo desfoca-se e desaparece...
-      const bl = on ? ss(seg(q, ...T.blur)) : 0;
-      const bv = bl * 26 + (1 - ap) * 12;
-      star.style.filter = bv > 0.05 ? `blur(${bv.toFixed(1)}px)` : "";
-      const so = ap * (1 - bl);
-      star.style.opacity = so < 1 ? so.toFixed(3) : "";
-      hero.style.background = o >= 1 ? "var(--mist)" : "";
-      // ...e, no mesmo sítio, entra o texto final: o título letra a letra (a sair do desfoque),
+      // sem símbolo TIS no centro: só o card a crescer e o anel de partículas
+      lastMark.style.visibility = "hidden";
+      star.style.visibility = "hidden";
+      // antes de crescer, o texto do card sai: fica só o gradiente
+      const f = ss(seg(q, ...T.fade));
+      lastFade.forEach((el) => { el.style.opacity = f > 0 ? (1 - f).toFixed(3) : ""; });
+      drawExpand(o);
+      hero.style.background = o >= 1 ? "var(--navy-950)" : "";
+      // dentro do gradiente entra o texto final: o título letra a letra (a sair do desfoque),
       // depois o texto e o botão
       const x = seg(q, ...T.text);
       finale.style.visibility = x > 0 ? "visible" : "hidden";
@@ -510,6 +518,7 @@ void main(){
       // referência e os cards do lado veem-se de frente enquanto rodam
       M.P = 1500; // perspetiva da referência
       view.style.perspective = M.P + "px";
+      medeUni();
       M.s = Math.max(M.ch / M.W, M.cw / M.H);
       // a imagem da face tem o tamanho da Hero, centrada, como a foto original (mesmo enquadramento)
       Object.assign(photoImg.style, { width: M.W + "px", height: M.H + "px", margin: `${-M.H / 2}px 0 0 ${-M.W / 2}px` });
@@ -658,7 +667,7 @@ void main(){
     };
     // ao clicar num card corre a mesma abertura do portal (a do último card), agora no tempo, e só
     // depois se muda para a página da subsecção
-    const ABRIR = 2.2; // segundos: a forma abre e as partículas dispersam-se
+    const ABRIR = 2.2; // segundos: o gradiente cresce e as partículas dispersam-se
     let abrindo = null;
     const aoClicar = (e) => {
       const ligacao = e.target.closest(".card a.card__link");
@@ -670,7 +679,7 @@ void main(){
       if (!abrindo) { abrindo = { href, t0: gsap.ticker.time, foi: false }; hero.classList.add("is-abrindo"); }
     };
     // quem volta atrás no navegador encontra a Hero sem o portal aberto
-    const aoVoltar = () => { abrindo = null; hero.classList.remove("is-abrindo"); portal.style.visibility = "hidden"; };
+    const aoVoltar = () => { abrindo = null; hero.classList.remove("is-abrindo"); portal.style.visibility = "hidden"; drawExpand(seg(q2, ...T.open)); };
     window.addEventListener("pageshow", aoVoltar);
     const aoMover = (e) => { hero.style.cursor = cardEm(e) ? "pointer" : ""; };
     hero.addEventListener("click", aoClicar);
@@ -686,11 +695,14 @@ void main(){
       const q = xs < LEN_A ? T.turn[0] + (xs / LEN_A) * (SLOW_FROM - T.turn[0]) : SLOW_FROM + ((xs - LEN_A) / LEN_B) * (T.end - SLOW_FROM);
       if (q !== q2) { q2 = q; render2(); } // a inércia vem só do scroll suave (Lenis), como a da referência
       glide(time, dt);
+      // a barra fica escura enquanto o gradiente aberto está por baixo dela (depois passa à chamada)
+      document.body.classList.toggle("tema-escuro", seg(q2, ...T.open) > 0.55 && !!tl2.scrollTrigger && window.scrollY < tl2.scrollTrigger.end + M.H);
       // o portal mexe-se sozinho (partículas), por isso desenha-se a cada frame enquanto se vê
       const st = tl2.scrollTrigger;
       if (abrindo) {
         const v = clamp((time - abrindo.t0) / ABRIR);
         drawPortal(mix(T.open[0] + 0.001, T.burst[1], v), time);
+        drawExpand(Math.max(seg(v, 0, 0.5), seg(q2, ...T.open)));
         if (v >= 1 && !abrindo.foi) { abrindo.foi = true; window.location.href = abrindo.href; }
       } else if (q2 > T.open[0] && st && window.scrollY < st.end + window.innerHeight) drawPortal(q2, time);
       else if (q2 <= T.open[0]) portal.style.visibility = "hidden";
@@ -721,6 +733,9 @@ void main(){
       hero.classList.remove("is-anim");
       [media, ticker, stage, impact, ...impactParts, ...covered, ...firstText, portal, finale, finaleTxt, lastMark, hero, ...letters].forEach((el) => { el.style.cssText = ""; });
       star.remove();
+      expande.remove();
+      document.body.classList.remove("tema-escuro");
+      lastFade.forEach((el) => { el.style.opacity = ""; });
       photoFace.remove();
       img.pause();
       view.style.perspective = "";
@@ -979,6 +994,15 @@ void main(){
       y: 32, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1,
       scrollTrigger: { trigger: ".partners__inner", start: "top 70%", once: true },
     });
+  });
+
+  // O gradiente da Hero continua pela chamada: enquanto ela está por baixo da barra, a barra fica escura
+  const chamada = document.querySelector(".call");
+  if (chamada) ScrollTrigger.create({
+    trigger: chamada,
+    start: () => `top top+=${document.querySelector(".site-header").offsetHeight + 1}`,
+    end: () => `bottom top+=${document.querySelector(".site-header").offsetHeight + 1}`,
+    onToggle: (self) => document.body.classList.toggle("tema-escuro-baixo", self.isActive),
   });
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
