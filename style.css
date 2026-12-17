@@ -569,3 +569,21 @@ h1, h2, h3, p { margin: 0; }
 .hero__accoes .btn.hero__cta { margin-top: 0; }
 .hero__accoes .btn.hero__cta--sec { background: rgba(8,20,45,.55); border: 1px solid rgba(255,255,255,.6); box-shadow: none; }
 .hero__accoes .btn.hero__cta--sec:hover { background: rgba(8,20,45,.75); }
+
+/* ===== Revisão UX/copy (17.12.2026) ===== */
+/* [INÍCIO › Apresentação] linha de estado da chamada, sempre legível por baixo dos botões */
+.hero__estado { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 9px 16px; border-radius: 999px; background: rgba(8,20,45,.6); border: 1px solid rgba(255,255,255,.28); color: #fff; font-size: 13px; line-height: 1.35; text-decoration: none; max-width: 100%; }
+.hero__estado:hover { background: rgba(8,20,45,.8); }
+.hero__estado i { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #34d27b; }
+.hero__estado[data-estado-actual="anunciada"] i { background: #ffb454; }
+.hero__estado[data-estado-actual="encerrada"] i { background: #9aa6b8; }
+/* [INÍCIO › Faixa final] substitui a lista "Quatro formas…" */
+.partners--fecho .partners__inner { display: block; padding-top: 88px; padding-bottom: 88px; }
+.partners--fecho .partners__head { position: static; }
+.partners--fecho .partners__head h2 { max-width: 22em; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.12; }
+.partners--fecho .acoes { margin-top: .6rem; }
+/* [INÍCIO › Chamada aberta] texto visível junto à seta do cartão e linha para quem ainda não tem produto */
+.call__ver { position: absolute; right: 96px; bottom: 40px; font-size: .9rem; font-weight: 600; color: var(--blue-ink); }
+.call__alt { margin-top: .4rem; font-size: .95rem; }
+.call__alt .seta { color: #9cc8ff; }
+.call__alt .seta:hover { color: #fff; }
