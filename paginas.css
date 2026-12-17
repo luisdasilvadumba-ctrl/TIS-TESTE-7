@@ -484,3 +484,83 @@ body:is(.tema-escuro, .tema-escuro-baixo) .site-header .nav-toggle { color: #fff
 .pg-main .pg-topo.is-chegada .pg-topo__in > * { opacity: 0; transform: translateY(18px); transition: none; }
 .pg-main .pg-topo.pg-topo--foto.is-chegada::before { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) { .pg-main .pg-topo[data-voo] .pg-topo__in > *, .pg-main .pg-topo.pg-topo--foto::before { transition: none; } }
+
+/* ===== Homepage reorganizada (17.12.2026): nova sequência e textos ===== */
+/* 03 — apresentação da Incubadora, no último painel da faixa horizontal */
+/* os novos títulos são mais longos: um pouco mais pequenos, para caberem em 2–3 linhas */
+@media (min-width: 600px) { #paths-title.paths-title, .paths__head h2#paths-title, #reveal-title { font-size: clamp(48px, 5.6vw, 84px); } }
+.paths__head h2#paths-title .line, #reveal-title .line { white-space: nowrap; }
+@media (max-width: 599px) { .paths__head h2#paths-title .line, #reveal-title .line { white-space: normal; } }
+.paths__outro-text { display: grid; gap: 1rem; justify-items: start; max-width: 34rem; font-size: 18px; }
+.paths__outro-text p { margin: 0; }
+.paths__outro-text .link { margin-top: .6rem; }
+/* 05 — programas: frase de abertura e descrição de cada modalidade */
+.programs__intro { margin-top: 1.2rem; max-width: 36rem; font-size: 1.05rem; line-height: 1.7; font-weight: 300; color: var(--muted); }
+.program .program__lead { font-weight: 500; color: var(--ink); }
+.program--feature .program__lead { color: #fff; }
+.program__desc { margin-top: .6rem; font-size: .95rem; line-height: 1.65; font-weight: 300; color: var(--muted); }
+.program--feature .program__desc { color: #c9d6ee; }
+/* 06 — oportunidades em destaque: agora depois dos programas, com o seu próprio gradiente */
+body:has(.hero) .call { background-image: var(--grad-cartao); background-size: 100% 100%; background-position: 0 0; }
+.call__copy [data-quando] { display: grid; gap: 1rem; justify-items: start; }
+.call__copy [data-quando][hidden] { display: none; }
+.call__copy [data-quando] .btn { margin-top: .6rem; }
+/* 07 — impacto: título e explicação de cada ponto */
+.impact__txt { display: grid; gap: .3rem; }
+.impact__txt .impact__title { max-width: none; }
+.impact__desc { font-size: .95rem; line-height: 1.6; font-weight: 300; color: var(--muted); }
+/* 08 — empresas e parceiros */
+.partners__head .link { margin-top: .4rem; }
+
+/* ===== Páginas internas: textos novos (17.12.2026) ===== */
+/* botões no topo das páginas */
+.pg-topo .acoes { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .8rem; }
+.pg-main .pg-topo .btn--branco, .pg-main .pg-topo .btn--outline { font-size: .95rem; padding: .95rem 1.2rem; }
+/* linha de destaques do topo (Entrada gratuita · …) */
+.destaques { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+.destaques span { padding: .4rem .85rem; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font-size: .8rem; font-weight: 500; color: #fff; }
+/* índice "Nesta página" */
+.pg-main .pg-sec--fino { padding-block: 1.4rem; border-bottom: 1px solid #dbe3f0; }
+.nesta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; }
+.nesta__t { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.nesta a { font-weight: 600; font-size: .92rem; color: var(--blue-ink); }
+.nesta a:hover { text-decoration: underline; }
+/* subtítulos dentro de uma secção */
+.pg-main h3.sub { font-size: 1.05rem; font-weight: 600; }
+/* passos numerados */
+.passos-n { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); border-top: 1px solid #c9d4e6; }
+.passos-n li { display: grid; align-content: start; gap: .5rem; padding: 1.6rem 1.6rem 1.8rem 0; }
+.passos-n li + li { padding-left: 1.6rem; border-left: 1px solid #c9d4e6; }
+.passos-n__n { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; color: var(--blue-ink); }
+.passos-n h3 { font-size: 1.15rem; font-weight: 600; }
+.passos-n p { color: var(--muted); }
+@media (max-width: 700px) { .passos-n li, .passos-n li + li { padding: 1.2rem 0; border-left: 0; border-bottom: 1px solid #c9d4e6; } }
+/* listas com visto */
+.verificar { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; max-width: 46rem; }
+.verificar li { display: grid; grid-template-columns: 1.6rem 1fr; }
+.verificar li::before { content: "✓"; color: var(--blue-ink); font-weight: 700; }
+/* fazemos / não fazemos */
+.faz { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); border-top: 1px solid #c9d4e6; }
+.faz__col { padding: 1.6rem 1.6rem 1.6rem 0; }
+.faz__col + .faz__col { padding-left: 1.6rem; border-left: 1px solid #c9d4e6; }
+.faz__col h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+.faz__col ul { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.faz__col li { display: grid; grid-template-columns: 1.6rem 1fr; color: var(--muted); }
+.faz__col--sim li::before { content: "✓"; color: var(--blue-ink); font-weight: 700; }
+.faz__col--nao li::before { content: "—"; color: var(--muted); }
+@media (max-width: 700px) { .faz__col + .faz__col { padding-left: 0; border-left: 0; border-top: 1px solid #c9d4e6; } }
+/* bloco "Para onde quer ir a seguir?" */
+.perfis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+.perfil { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-items: start; gap: .6rem 1rem; padding: 1.6rem; background: #fff; border: 1px solid #c9d4e6; color: var(--ink); transition: border-color .2s, transform .2s; }
+.perfil:hover { border-color: var(--blue); transform: translateY(-2px); }
+.perfil__quem { grid-column: 1 / -1; font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.perfil__o { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+.perfil .ico { color: var(--blue-ink); align-self: end; }
+/* legenda dos estados das chamadas */
+.legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: .85rem; color: var(--muted); }
+.legenda b { color: var(--ink); margin-right: .3rem; }
+/* ligações dentro de listas e perguntas */
+.lista span .seta { margin-right: .4rem; }
+.faq p .seta { display: inline; }
+.cartao em { font-style: normal; font-weight: 600; color: var(--ink); display: block; margin-bottom: .3rem; }
+.confirmacao .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }

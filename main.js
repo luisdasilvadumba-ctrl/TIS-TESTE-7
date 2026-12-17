@@ -458,7 +458,9 @@ void main(){
       if (!callEl) return;
       const root = document.documentElement.style;
       root.setProperty("--uni-w", M.W + "px");
-      root.setProperty("--uni-h", (M.H + header + callEl.offsetHeight) + "px");
+      // a chamada só partilha o gradiente se vier logo a seguir à Hero; senão a Hero usa-o sozinha
+      const pegada = (hero.parentElement.classList.contains("pin-spacer") ? hero.parentElement : hero).nextElementSibling === callEl;
+      root.setProperty("--uni-h", (M.H + header + (pegada ? callEl.offsetHeight : 0)) + "px");
     };
     const renderFinale = (q) => {
       const o = seg(q, ...T.open);
