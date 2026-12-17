@@ -109,7 +109,7 @@ def banda(r, caminho):
 def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
     """caminho: 'programas/' -> programas/index.html; base: prefixo fixo (só na 404)."""
     r = "../" * caminho.count("/") if base is None else base
-    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=4", *scripts))
+    extra = "".join(f'\n  <script src="{r}{s}" defer></script>' for s in ("site.js?v=5", *scripts))
     html = f'''<!doctype html>
 <html lang="pt-AO">
 <head>
@@ -121,7 +121,7 @@ def pagina(caminho, titulo, descricao, corpo, activo="", scripts=(), base=None):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{r}style.css?v=205">
-  <link rel="stylesheet" href="{r}paginas.css?v=32">
+  <link rel="stylesheet" href="{r}paginas.css?v=37">
 </head>
 <body>
   <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
@@ -148,6 +148,20 @@ def topo(r, etiqueta, titulo, lead="", migalhas=(), extra=""):
       <h1>{titulo}</h1>
       {f'<p class="lead">{lead}</p>' if lead else ''}{extra}
     </div></section>'''
+
+
+def topo_foto(r, img, pos, *a, **k):
+    """Topo com a foto do card da página inicial (o card cresce até virar este topo; ver main.js e site.js).
+    img vazio: o topo fica com o degradê (como o card de Empresas e parceiros)."""
+    # quem chega a partir de um card (main.js deixa a marca "tis-voo") vê o título entrar por cima da foto;
+    # o script corre antes da 1.ª pintura, para o texto não piscar
+    chegada = ('<script>try{var v=JSON.parse(sessionStorage.getItem("tis-voo")||"null");'
+               'if(v&&Date.now()-v.t<5000)document.currentScript.parentNode.classList.add("is-chegada")}catch(e){}</script>')
+    html = topo(r, *a, **k).replace('<div class="pg-topo__in">', chegada + '<div class="pg-topo__in">', 1)
+    if not img:
+        return html.replace('<section class="pg-topo">', '<section class="pg-topo" data-voo>', 1)
+    return html.replace('<section class="pg-topo">',
+        f'<section class="pg-topo pg-topo--foto" data-voo style="--foto:url({r}assets/card-figma/{img});--foto-pos:{pos}">', 1)
 
 
 def sec(conteudo, tom=""):
@@ -225,7 +239,7 @@ def percurso(r):
 
 # ================= A Incubadora =================
 pagina("incubadora/", "A Incubadora", "Missão, prioridades, actuação da TIS, percurso e perguntas frequentes.", lambda r:
-    topo(r, "A Incubadora", "Ligar quem cria soluções a quem tem o problema.",
+    topo_foto(r, "incubadora.jpg", "50% 50%", "A Incubadora", "Ligar quem cria soluções a quem tem o problema.",
          "A Incubadora junta startups e equipas angolanas a organizações com desafios reais, com mentoria e engenharia da TIS.")
     + sec('<p class="aviso">Texto de trabalho. A missão, os valores e o nome da unidade aguardam validação institucional.</p>'
           '<div class="dupla"><div><p class="eyebrow">Missão</p><h2>Validar antes de crescer.</h2></div>'
@@ -268,7 +282,7 @@ def comparacao(r):
             f'<span>Condições e apoio</span><span>Próximo passo</span></div><ol>{corpo}</ol></div>')
 
 pagina("programas/", "Programas", "Compare as vias de entrada: incubação, Fast Track e Studio.", lambda r:
-    topo(r, "Programas", "Três vias, conforme a maturidade da solução.", "Compare a fase de entrada, o apoio e as condições de cada via.")
+    topo_foto(r, "programas.jpg?v=2", "50% 100%", "Programas", "Três vias, conforme a maturidade da solução.", "Compare a fase de entrada, o apoio e as condições de cada via.")
     + sec(comparacao(r) + '<p class="nota"><strong>Não sabe qual escolher?</strong> Já tem um produto que alguém pode experimentar? Fast Track. Ainda não? Incubação.</p>')
     + sec('<p class="eyebrow">Studio</p><h2>Co-criação selectiva de novos produtos com a TIS.</h2>'
           '<p class="pg-sec__intro">O Studio não tem candidaturas abertas ao público. A participação é por convite ou selecção.</p>'
@@ -309,7 +323,7 @@ programa("fast-track", "Fast Track", "Para equipas com um produto demonstrável 
 
 # ================= Oportunidades =================
 pagina("oportunidades/", "Oportunidades", "Chamadas abertas, anunciadas e encerradas, com público, critérios e prazos.", lambda r:
-    topo(r, "Oportunidades", "Chamadas de candidatura", "Abra uma chamada para ver a quem se dirige, os critérios e o prazo. Candidate-se sem criar conta.")
+    topo_foto(r, "oportunidades.jpg", "50% 0%", "Oportunidades", "Chamadas de candidatura", "Abra uma chamada para ver a quem se dirige, os critérios e o prazo. Candidate-se sem criar conta.")
     + sec('<p class="aviso">Chamadas fictícias, para demonstrar o protótipo. Os prazos estão em hora de Angola.</p>'
           f'<p class="aviso" data-sem-abertas hidden>Neste momento não há chamadas abertas. <a class="seta" href="{r}programas/">Conheça os programas →</a></p>'
           '<div class="filtro"><h2 class="filtro__titulo">Filtrar por estado</h2><div class="filtro__opcoes" role="group" aria-label="Filtrar por estado">'
@@ -426,7 +440,7 @@ def propor(r, t):
     return seta(f"{r}parcerias/propor/?tipo={t}", "Pedir conversa" if t == "onpremises" else "Propor")
 
 pagina("parcerias/", "Empresas e parceiros", "Desafios, parcerias institucionais, incubação on-premises e necessidades de PME.", lambda r:
-    topo(r, "Empresas e parceiros", "Formas de trabalhar com a TIS.", "Escolha a opção que se aplica à sua organização. O formulário abre já com essa opção escolhida.")
+    topo_foto(r, "", "", "Empresas e parceiros", "Formas de trabalhar com a TIS.", "Escolha a opção que se aplica à sua organização. O formulário abre já com essa opção escolhida.")
     + sec(cartoes([("01", "Propor um desafio", "Para empresas e organismos públicos. Descreva um problema da sua organização e o resultado que espera. Vemos se podemos ajudar e procuramos a equipa certa para um piloto.", propor(r, "desafio")),
                    ("02", "Parceria institucional", "Para universidades, associações e empresas. Contribua com talento, mentoria, conhecimento ou patrocínio. Combinamos consigo a forma de participar.",
                     propor(r, "institucional") + seta(f"{r}parcerias/propor/?tipo=patrocinio", "Patrocinar")),
